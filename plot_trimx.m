@@ -15,24 +15,25 @@ figure('position',[100 50 1500 900])
 
 for kk = 1:3 % span
 for jj = 1:3 % sweep
+
+alp_trim=zeros(length(tas),1);
+dele_trim=zeros(length(tas),1);
+delt_trim=zeros(length(tas),1);
+
 for ii = 1:length(tas) % true airspeed
     
     h0 = 300; % initial altitude [m]
     eta0 = [(kk-1)/2;(jj-1)/2]; % morphing parameter [span; sweep]
-
-%     alp_trim=zeros(length(tas),1);
-    dele_trim=zeros(length(tas),1);
-    delt_trim=zeros(length(tas),1);
 
     alp_guess = 0; % guess for trimmed AoA [rad]
     delt_guess = 0; % guess for trimmed throttle
     dele_guess = 0; % guess for trimmed elevator
     z_guess = [alp_guess;delt_guess;dele_guess]; % guess for trimmed state and control
 
-    [x_trim,u_trim,alp_trim,Err] = trim_calc(z_guess,tas(ii),h0,eta0); % trim calculation
+    [x_trim,u_trim,alp_trim_ii,Err] = trim_calc(z_guess,tas(ii),h0,eta0); % trim calculation
     delt_trim(ii) = u_trim(1)*100;
     dele_trim(ii) = u_trim(3)*180/pi;
-    alp_trim(ii) = alp_trim*180/pi;
+    alp_trim(ii) = alp_trim_ii*180/pi;
 
     if Err > 1e-3 % skip
         delt_trim(ii) = NaN;
@@ -43,7 +44,7 @@ end
 
 % make tas trim point plot
 subplot(3,3,3*(kk-1)+jj),
-[ax,h1,h2]=plotyy(tas,[dele_trim,alp_trim.'],tas,delt_trim); grid on
+[ax,h1,h2]=plotyy(tas,[dele_trim,alp_trim],tas,delt_trim); grid on
 set(ax,{'YColor'},{'blue';'red'});
 set([h1;h2],{'Color'},{'blue';'blue';'red'});
 set([h1;h2],{'Marker'},{'o';'s';'>'})
