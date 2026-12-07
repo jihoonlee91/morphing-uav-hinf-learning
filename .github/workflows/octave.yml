@@ -36,6 +36,11 @@ jobs:
       - name: Run the quickstart
         run: xvfb-run -a octave --no-gui --eval quickstart
 
+      - name: Compare the regenerated results with the committed ones
+        run: |
+          git show HEAD:results/hinf_dataset.csv > "$RUNNER_TEMP/hinf_dataset.csv"
+          octave-cli --no-gui --eval "addpath('tests'); check_results(fullfile(getenv('RUNNER_TEMP'), 'hinf_dataset.csv'))"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
