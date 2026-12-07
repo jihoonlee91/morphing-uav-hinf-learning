@@ -7,8 +7,8 @@
 %   corners and center of the envelope.
 %
 %   Runs in MATLAB (R2021b or later with the Control System, Robust Control,
-%   Optimization and Aerospace Toolboxes) or in GNU Octave (8.4 or later with
-%   the control and optim packages). From the repository root:
+%   Optimization and Aerospace Toolboxes) or in GNU Octave with the control
+%   and optim packages (tested with Octave 8.4). From the repository root:
 %
 %       quickstart                                  % MATLAB
 %       octave --no-gui --eval quickstart           % GNU Octave
@@ -36,14 +36,18 @@ t_start = tic;
 data = hinf_dataset(eta_grid, eta_grid, V, h);
 n = numel(data);
 
+% short-period mode of [Zalpha/V 1; Malpha 0]: s^2 - (Zalpha/V)*s - Malpha
+wn = sqrt(-[data.Malpha]);
+zeta = -([data.Zalpha]/V)./(2*wn);
+
 fprintf('\n%d conditions at V = %g m/s, h = %g m\n\n', n, V, h);
-fprintf(' span  sweep | AoA [deg] throttle elev [deg] | Zalpha   Malpha | gamma\n');
-fprintf('-------------+-------------------------------+-----------------+-------\n');
+fprintf(' span  sweep | AoA [deg] throttle elev [deg] | w_n [rad/s]  zeta | gamma\n');
+fprintf('-------------+-------------------------------+-------------------+-------\n');
 for k = 1:n
     d = data(k);
-    fprintf(' %4.2f  %4.2f  | %8.3f  %7.4f  %8.3f  | %7.2f %7.2f  | %.4f\n', ...
+    fprintf(' %4.2f  %4.2f  | %8.3f  %7.4f  %8.3f  | %8.3f   %5.3f  | %.4f\n', ...
         d.eta1, d.eta2, rad2deg(d.alpha), d.throttle, rad2deg(d.elevator), ...
-        d.Zalpha, d.Malpha, d.gamma);
+        wn(k), zeta(k), d.gamma);
 end
 
 %% 2. Closed-loop checks
