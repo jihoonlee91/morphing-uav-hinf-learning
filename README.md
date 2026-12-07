@@ -48,7 +48,7 @@ flowchart LR
 
 ```matlab
 main      % top-level entry point
-example   % smaller worked example
+mixsyn_example   % smaller worked example (MATLAB's mixsyn documentation example)
 ```
 
 A quick check that your MATLAB has everything (it also runs in CI on every push): `runtests("tests")` from the repository root — trims and linearizes across the morphing grid and synthesizes one mixed-sensitivity H∞ controller.
@@ -60,7 +60,7 @@ A quick check that your MATLAB has everything (it also runs in CI on every push)
 
 **Controller design** — `lqr_design.m` (baseline LQR); `mixsyndesign.m` (mixed-sensitivity H∞ via LPVTools); `trim_calc.m`, `trim_cost.m`, `morphing_eig.m` (trim and mode analysis)
 
-**Simulation** — `model.slx`, `gtm_design.slx`; `main.m`, `example.m`; `nonlinearSIM/` (self-contained nonlinear closed-loop simulation)
+**Simulation** — `model.slx`, `gtm_design.slx`; `main.m`, `mixsyn_example.m`; `nonlinearSIM/` (self-contained nonlinear closed-loop simulation)
 
 **Plotting** — `plot_aero.m`, `plot_mode.m`, `plot_result.m`, `plot_result_2.m`, `plot_step.m`, `plot_trim_lpv.m`, `plot_trimx.m`, `polezeromap.*`
 
