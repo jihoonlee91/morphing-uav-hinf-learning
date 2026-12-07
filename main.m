@@ -1,8 +1,9 @@
 %% LPV modeling
 close all
-clear all
+clear
 clc
 
+setup_paths % this repository and the bundled LPVTools
 spec_data % load specification
 aero_data % load aerodynamic data
 
