@@ -1,4 +1,5 @@
 clear
+setup_paths % this repository and the bundled LPVTools (pgrid)
 %% plant
 spec_data % load specification
 aero_data % load aerodynamic data

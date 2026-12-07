@@ -92,7 +92,7 @@ axes(ha(8))
 plot(t,A_z,'k');
 grid on
 box off
-ylabel('Acceleration, m/s^2')
+ylabel('Normal acceleration, g')
 
 for ii = 1:8
     axes(ha(ii))

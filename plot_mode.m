@@ -23,7 +23,7 @@ z_guess = [alp_guess;delt_guess;dele_guess]; % guess for trimmed state and contr
 [x_trim,u_trim,alp_trim] = trim_calc(z_guess,VT0,h0,eta0); % trim calculation
 
 disp('-----------------------------------------------------------')
-disp('Trim (straight and level flight with a constant airspeed)\n')
+disp('Trim (straight and level flight with a constant airspeed)')
 fprintf('AoA      [deg] = %f\n',alp_trim*r2d)
 fprintf('Throttle [   ] = %f\n',u_trim(1))
 fprintf('Elevator [deg] = %f\n',u_trim(3)*r2d)
@@ -45,7 +45,10 @@ wind_trim = [VT0;alp_trim;bet_trim];
 p0 = [0;0;-h0];
 
 [Alon,Blon,Alat,Blat] = lin_mod([wind_trim;omega_trim;angle_trim;p0],u_trim([1 3 2 4]),eta0); % linearize
-Alon(4,:) = Alon(4,:)-Alon(2,:); Blon(4,:) = Blon(4,:)-Blon(2,:); % state transformation from theta to gamma
+% state transformation from [VT alp Q th] to [VT alp Q gamma], gamma = th - alp:
+% x_new = Tlon*x, so A_new = Tlon*A/Tlon and B_new = Tlon*B
+Tlon = eye(4); Tlon(4,2) = -1;
+Alon = Tlon*Alon/Tlon; Blon = Tlon*Blon;
 x_trim_lon = [VT0;alp_trim;omega_trim(2);th_trim-alp_trim]; % longitudinal state trim value
 x_trim_lat = zeros(4,1); % lateral state trim value
 

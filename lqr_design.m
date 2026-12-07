@@ -9,7 +9,10 @@ wind_trim = [VT0;alp_trim;bet_trim];
 p0 = [0;0;-h0];
 
 [Alon,Blon,~,~] = lin_mod([wind_trim;omega_trim;angle_trim;p0],[delt_trim;dele_trim;0;0],eta0); % linearize
-Alon(4,:) = Alon(4,:)-Alon(2,:); Blon(4,:) = Blon(4,:)-Blon(2,:); % state transformation from theta to gamma
+% state transformation from [VT alp Q th] to [VT alp Q gamma], gamma = th - alp:
+% x_new = Tlon*x, so A_new = Tlon*A/Tlon and B_new = Tlon*B
+Tlon = eye(4); Tlon(4,2) = -1;
+Alon = Tlon*Alon/Tlon; Blon = Tlon*Blon;
 x_trim_lon = [VT0;alp_trim;omega_trim(2);th_trim-alp_trim]; % longitudinal state trim value
 x_trim_lat = zeros(4,1); % lateral state trim value
 

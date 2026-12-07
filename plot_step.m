@@ -1,5 +1,6 @@
 close all
 clear
+setup_paths % LPVTools defines the classes of the LPV objects in matlab.mat
 load('matlab.mat')
 
 %% bodeplot

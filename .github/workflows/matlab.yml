@@ -9,16 +9,27 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  smoke-test:
-    runs-on: ubuntu-latest
+  test:
+    name: Tests and quickstart (MATLAB ${{ matrix.release }})
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # R2024b: the release the tests were written against; latest: catches
+        # breakage from new releases
+        release: [R2024b, latest]
     steps:
       - uses: actions/checkout@v7
 
       - uses: matlab-actions/setup-matlab@v3
         with:
-          release: R2024b
+          release: ${{ matrix.release }}
           products: >
             Control_System_Toolbox
             Robust_Control_Toolbox
@@ -31,8 +42,22 @@ jobs:
           select-by-folder: tests
           test-results-junit: test-results/results.xml
 
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: quickstart
+
+      - name: Keep the committed results for comparison
+        run: git show HEAD:results/hinf_dataset.csv > "$RUNNER_TEMP/hinf_dataset.csv"
+
+      - name: Compare the regenerated results with the committed ones
+        uses: matlab-actions/run-command@v3
+        with:
+          command: addpath('tests'); check_results(fullfile(getenv('RUNNER_TEMP'), 'hinf_dataset.csv'))
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-results
-          path: test-results/
+          name: matlab-${{ matrix.release }}
+          path: |
+            test-results/
+            results/
