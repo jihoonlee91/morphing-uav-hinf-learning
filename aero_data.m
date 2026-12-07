@@ -24,7 +24,7 @@ S_f = 0.084; % fuselage section area
 
 % [alp dele eta1 eta2]
 CL_grd = permute(CL,[4 3 1 2]);
-CD_grd = permute(CD,[4 3 1 2])+CD_f*S_f/CF_S(1,1);
+CD_grd = permute(CD,[4 3 1 2]);
 Cm_grd = permute(CM,[4 3 1 2]);
 
 for ii = 1:3
@@ -35,3 +35,7 @@ for ii = 1:3
         Cm_grd(:,:,ii,jj) = Cm_grd(:,:,ii,jj)./CF_S(1,1).*CF_S(ii,jj)./CF_cbar(1,1).*CF_cbar(ii,jj);
     end
 end
+
+% fuselage drag D_f = qbar*CD_f*S_f does not depend on the wing, so it is added
+% after the rescaling, already referenced to the nominal area CF_S(1,1)
+CD_grd = CD_grd + CD_f*S_f/CF_S(1,1);
