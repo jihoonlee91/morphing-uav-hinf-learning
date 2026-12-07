@@ -52,9 +52,9 @@ q_bar = 0.5*rho*V_T^2; % dynamic pressure [N/m^2]
 
 [~,~,~,~,Cm,~,CD,CL] = aero_model(alp,0,V_T,h,eta,0,q,0,0,dele,0);
 
-L = q_bar*S*CL; % aerodynamic force along body x-axis
-D = q_bar*S*CD; % aerodynamic force along body z-axis
-m = q_bar*S*cbar*Cm;
+L = q_bar*S*CL; % lift [N]
+D = q_bar*S*CD; % drag [N]
+m = q_bar*S*cbar*Cm; % pitching moment [N*m]
 
 T = Tmax*delt; % thrust [N]
 
@@ -93,10 +93,10 @@ q_bar = 0.5*rho*V_T^2; % dynamic pressure [N/m^2]
 
 [~,~,~,~,~,~,CD,CL] = aero_model(alp,0,V_T,h,eta,0,q,0,0,dele,0);
 
-L = q_bar*S*CL; % aerodynamic force along body x-axis
-D = q_bar*S*CD; % aerodynamic force along body z-axis
+L = q_bar*S*CL; % lift [N]
+D = q_bar*S*CD; % drag [N]
 
-Z =  sin(alp)*(-D)+cos(alp)*(-L);
-y(3) = Z/(mass*g);
+Z =  sin(alp)*(-D)+cos(alp)*(-L); % aerodynamic force along body z-axis [N]
+y(3) = Z/(mass*g); % normal acceleration A_z in g (about -1 in level flight)
 
 sys = [x;y];

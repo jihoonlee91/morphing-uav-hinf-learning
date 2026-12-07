@@ -97,7 +97,7 @@ axes(ha(9))
 plot(t,A_z,'k');
 grid on
 box on
-ylabel('Acceleration, m/s^2')
+ylabel('Normal acceleration, g')
 legend('A_z','location','southeast')
 
 for ii = 1:9
