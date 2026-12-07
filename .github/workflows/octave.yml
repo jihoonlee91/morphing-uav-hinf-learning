@@ -1,0 +1,43 @@
+name: Octave
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests and quickstart (GNU Octave, Ubuntu 24.04)
+    # Ubuntu 24.04 ships Octave 8.4.0, control 4.0.1 and optim 1.6.2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install GNU Octave with the control and optim packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            octave octave-control octave-optim fonts-freefont-otf xvfb xauth
+          octave-cli --version | head -n 1
+          octave-cli --eval "pkg list"
+
+      - name: Run the tests
+        run: octave-cli --no-gui --eval "addpath('tests'); run_tests"
+
+      - name: Run the quickstart
+        run: xvfb-run -a octave --no-gui --eval quickstart
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: octave-results
+          path: results/
