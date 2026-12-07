@@ -152,16 +152,17 @@ The `tests/test_*.m` files are script-based tests (each `%%` section is one test
 
 ## Corrections in this version
 
-Four bugs were fixed; the commit messages give the details.
+The commit messages give the details of each fix.
 
 - **Fuselage drag** (`aero_data.m`): the fuselage drag term was added before the XFLR5 coefficients were rescaled to the nominal wing area, so it grew with each configuration's wing area (up to +34 % at full span). The fix leaves η = [0 0] unchanged and lowers trim throttle at 20 m/s from 0.230 to 0.175 at η = [1 0]; required thrust now falls with span instead of rising. Results computed with earlier versions, including the archived `matlab.mat`, used the old drag table.
 - **θ → γ state change** (`lqr_design.m`, `plot_mode.m`): only the rows of A were transformed, not the columns, so the mode analysis and the LQR gains used a matrix that was not similar to the linearization.
 - **`plot_trimx.m`** reset its arrays inside the airspeed loop and plotted only the last airspeed of each panel.
 - **Units**: the normal acceleration output of `model_lon.m` is in g, not m/s² as the plots said.
+- **Paths**: `main.m`, `morphing_eig.m` and `plot_step.m` use LPVTools but never put it on the path, so they failed in a fresh MATLAB session; they now call `setup_paths`.
 
 ## Known limitations
 
-- `nonlinearSIM/model.slx` takes its LPV controller from a workspace variable `K` that `nonlinearSIM/matlab.mat` does not contain (it holds `Knr`, the controller the root `model.slx` uses), so `nonlinearSIM/main.m` does not run from the repository as is.
+- `nonlinearSIM/main.m` does not run from a fresh MATLAB session: `nonlinearSIM/model.slx` takes its LPV controller from a workspace variable `K` that `nonlinearSIM/matlab.mat` does not contain (it holds `Knr`, the controller the root `model.slx` uses), and `matlab.mat` does not restore `SPEC` as the global variable the `model_lon` S-function reads (run `spec_data` first). Use `nonlinear_aoa_step.m` for a nonlinear closed-loop check without Simulink.
 - The aerodynamic model is static (XFLR5): no rate derivatives (C<sub>mq</sub> = C<sub>Lq</sub> = 0), zero lateral-directional coefficients, CG offsets switched off in `mass_dist.m`, and J<sub>xx</sub>, J<sub>zz</sub> fixed at their η = 0 values. The designs are longitudinal only.
 - MATLAB's `fmincon` stops at a looser tolerance than Octave's SQP solver here (the trims archived in `matlab.mat` leave residual accelerations up to 6 × 10⁻⁴ m/s²; Octave's stay below 10⁻⁷), so MATLAB and Octave trims differ slightly; see [Results](#results).
 
