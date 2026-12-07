@@ -5,6 +5,7 @@
 % root run  runtests("tests")  in MATLAB, or  addpath tests; run_tests  in
 % GNU Octave.
 
+addpath(repo_root())   % the tests do not rely on the current folder
 setup_paths
 spec_data
 aero_data
@@ -39,7 +40,7 @@ assert(isa(G1.A, 'double') && isreal(G1.A) && isequal(size(G1.A), [4 4]) && iseq
 % matlab.mat is the MATLAB workspace from 2018. It was computed with the drag
 % table from before the fuselage-drag fix, so that table is swapped in here.
 global CD_grd
-archived = load('matlab.mat', 'CD_grd', 'alp_trim', 'delt_trim', 'dele_trim');
+archived = load(fullfile(repo_root(), 'matlab.mat'), 'CD_grd', 'alp_trim', 'delt_trim', 'dele_trim');
 current_CD = CD_grd;
 CD_grd = archived.CD_grd;
 trims = zeros(3, 3, 3);
@@ -63,7 +64,7 @@ assert(max(abs(trims(:) - reference(:))) < 3e-5, 'AoA, throttle or elevator diff
 % main.m left Zalpha, Zdelta, Malpha, Mdelta of its last grid point,
 % eta = [1 1], in matlab.mat.
 global CD_grd
-archived = load('matlab.mat', 'CD_grd', 'Zalpha', 'Zdelta', 'Malpha', 'Mdelta');
+archived = load(fullfile(repo_root(), 'matlab.mat'), 'CD_grd', 'Zalpha', 'Zdelta', 'Malpha', 'Mdelta');
 current_CD = CD_grd;
 CD_grd = archived.CD_grd;
 try

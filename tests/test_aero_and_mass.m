@@ -4,6 +4,7 @@
 % root run  runtests("tests")  in MATLAB, or  addpath tests; run_tests  in
 % GNU Octave.
 
+addpath(repo_root())   % the tests do not rely on the current folder
 setup_paths
 spec_data   % globals: g, SPEC
 aero_data   % globals: alp_grd, dele_grd, eta1_grd, eta2_grd, CD_grd, CL_grd, Cm_grd
@@ -50,7 +51,7 @@ end
 
 %% Lift and moment tables equal the archived ones; drag differs only by the fuselage fix
 global CD_grd CL_grd Cm_grd
-archived = load('matlab.mat', 'CD_grd', 'CL_grd', 'Cm_grd');   % MATLAB workspace from 2018
+archived = load(fullfile(repo_root(), 'matlab.mat'), 'CD_grd', 'CL_grd', 'Cm_grd');   % MATLAB workspace from 2018
 assert(isequal(CL_grd, archived.CL_grd) && isequal(Cm_grd, archived.Cm_grd), 'CL or Cm tables changed');
 S_xflr = [0.840 0.820 0.810; 0.984 0.962 0.949; 1.129 1.104 1.087];   % XFLR5 reference areas
 fuselage = 0.4*0.084/0.84;   % CD_f*S_f/S: fuselage drag on the nominal wing area

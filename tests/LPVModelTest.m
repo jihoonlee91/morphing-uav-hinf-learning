@@ -4,6 +4,22 @@ classdef LPVModelTest < matlab.unittest.TestCase
     % both R2024b and the latest release catches LPVTools breakage early.
     % Run from the repository root:  results = runtests("tests")
 
+    properties (Constant)
+        RepoDir = fileparts(fileparts(mfilename("fullpath")))
+    end
+
+    methods (TestClassSetup)
+        function enterRepository(testCase)
+            % The test runner does not keep the repository root as the
+            % current folder, and main.m is a script found by name.
+            here = pwd;
+            testCase.addTeardown(@() cd(here));
+            cd(testCase.RepoDir);
+            addpath(testCase.RepoDir);
+            setup_paths
+        end
+    end
+
     methods (TestMethodTeardown)
         function clearBaseWorkspace(~)
             evalin("base", "clear");
@@ -17,9 +33,11 @@ classdef LPVModelTest < matlab.unittest.TestCase
 
             testCase.verifyClass(Glpv, "pss");
             testCase.verifyEqual(size(Glpv), [4 1]);   % [alpha q Az delta_e] <- elevator command
-            testCase.verifyEqual(Glpv.Domain.IVName(:), {'eta1'; 'eta2'});
-            testCase.verifyEqual(Glpv.Domain.IVData{1}(:).', [0 0.5 1]);
-            testCase.verifyEqual(Glpv.Domain.IVData{2}(:).', [0 0.5 1]);
+            domain = Glpv.Domain;
+            testCase.verifyEqual(sort(domain.IVName(:)), {'eta1'; 'eta2'});
+            ivdata = domain.IVData;
+            testCase.verifyEqual(ivdata{1}(:).', [0 0.5 1]);
+            testCase.verifyEqual(ivdata{2}(:).', [0 0.5 1]);
 
             % At a grid point the LPV model is the short-period model of
             % shortperiod_model with main.m's first-order actuator (tau_a = 1 s).

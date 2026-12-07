@@ -7,6 +7,7 @@
 % root run  runtests("tests")  in MATLAB, or  addpath tests; run_tests  in
 % GNU Octave.
 
+addpath(repo_root())   % the tests do not rely on the current folder
 setup_paths
 spec_data
 aero_data
