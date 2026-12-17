@@ -1,5 +1,5 @@
 % dynamics is identical to that of state_eq.m
-% BUT input and output are different from them of state_eq.m
+% BUT input and output are different from those of state_eq.m
 
 function dx = state_eq_lin(x,u,eta)
 
